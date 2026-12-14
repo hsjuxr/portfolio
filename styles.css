@@ -218,7 +218,7 @@ footer .text-link { font-size: 14px; color: var(--ink); }
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  margin: 28px 0 36px;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
   color: var(--body);
@@ -238,6 +238,33 @@ footer .text-link { font-size: 14px; color: var(--ink); }
 }
 .diagram strong { display: block; font-size: 16px; color: var(--blue); margin-bottom: 3px; }
 .steps h3 { margin: 28px 0 7px; font-size: 19px; }
+.steps h3:first-child { margin-top: 0; }
+.survey {
+  margin: 24px 0 34px;
+  padding: clamp(18px, 3vw, 32px);
+  background: #f0f3ff;
+  border-radius: 16px;
+}
+.survey figcaption { font-size: 17px; font-weight: 600; }
+.survey dl { display: grid; gap: 13px; margin: 23px 0 18px; font-size: 15px; }
+.survey dl div { display: grid; grid-template-columns: 10em 1fr; align-items: center; gap: 15px; }
+.survey dd {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-right: 3em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.survey dd::before {
+  content: "";
+  flex: 0 0 var(--width);
+  height: 11px;
+  background: var(--blue);
+  border-radius: 0 4px 4px 0;
+}
+.survey p { font-size: 13px; color: var(--body); line-height: 1.6; }
 .study-links { padding-top: 35px; border-top: 1px solid var(--line); }
 #next-study { color: var(--blue); }
 
@@ -340,7 +367,7 @@ footer .text-link { font-size: 14px; color: var(--ink); }
   .study-head h1, .study-head .question { margin-top: 12px; }
   #study .split { padding-block: 32px; gap: 17px; }
   #study h2, #resume h2 { font-size: 22px; }
-  .diagram { display: block; margin: 22px 0 26px 5px; }
+  .diagram { display: block; margin: 22px 0 0 5px; }
   .diagram li {
     display: grid;
     grid-template-columns: 34% 1fr;
@@ -358,6 +385,12 @@ footer .text-link { font-size: 14px; color: var(--ink); }
   #next-study { max-width: 65%; text-align: right; }
   #resume h3, #resume p:has(time) { flex-direction: column; gap: 4px; }
   .resume-actions .button { font-size: 13px; padding-inline: 12px; gap: 5px; min-height: 38px; }
+}
+@media (max-width: 550px) {
+  .survey { margin-block: 20px 26px; }
+  .survey dl { font-size: 14px; margin-block: 18px; }
+  .survey dl div { grid-template-columns: 1fr; gap: 3px; }
+  .survey dd::before { height: 9px; }
 }
 @media (max-width: 365px) {
   .brand { font-size: 17px; }

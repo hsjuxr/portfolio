@@ -23,6 +23,29 @@ projects.querySelector('.filters').addEventListener('click', event => {
   }
 });
 
+function surveyFigure(chart) {
+  const figure = document.createElement('figure');
+  figure.className = 'survey';
+  const caption = document.createElement('figcaption');
+  caption.textContent = chart.title;
+  const rows = document.createElement('dl');
+  const largest = Math.max(...chart.values.map(([, value]) => value));
+  for (const [reason, value] of chart.values) {
+    const row = document.createElement('div');
+    const label = document.createElement('dt');
+    label.textContent = reason;
+    const result = document.createElement('dd');
+    result.style.setProperty('--width', (value / largest) * 100 + '%');
+    result.textContent = value + '%';
+    row.append(label, result);
+    rows.append(row);
+  }
+  const note = document.createElement('p');
+  note.textContent = chart.note;
+  figure.append(caption, rows, note);
+  return figure;
+}
+
 function renderStudy(id, source) {
   const entry = caseStudies[id];
   const card = cards.querySelector(`a[href="#${id}"]`);
@@ -48,6 +71,8 @@ function renderStudy(id, source) {
     item.append(heading, note);
     diagram.append(item);
   }
+  study.querySelector('.steps-title').textContent = entry.stepsTitle;
+  study.querySelector('.outcome-title').textContent = entry.outcomeTitle || '研究产出';
   const steps = study.querySelector('.steps');
   steps.replaceChildren();
   for (const step of entry.steps) {
@@ -56,6 +81,7 @@ function renderStudy(id, source) {
     const text = document.createElement('p');
     text.textContent = step.text;
     steps.append(title, text);
+    if (step.chart) steps.append(surveyFigure(step.chart));
   }
   const nextLink = document.querySelector('#next-study');
   nextLink.href = next.hash;
