@@ -15,16 +15,164 @@ const mapZoom = mapViewer.querySelector('.map-zoom');
 const homeTitle = document.title;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-projects.querySelector('#all-cards').replaceWith(cards.cloneNode(true));
-projects.querySelector('.filters').addEventListener('click', event => {
-  const selected = event.target.closest('button');
-  if (!selected) return;
-  const filter = selected.dataset.filter;
-  for (const button of projects.querySelectorAll('[data-filter]')) {
-    button.setAttribute('aria-pressed', button === selected);
+const caseList = projects.querySelector('#case-list');
+const clearFilters = projects.querySelector('#reset-filters');
+const toggleFilters = projects.querySelector('#toggle-filters');
+const share = projects.querySelector('.copy-link');
+const shareUrl = projects.querySelector('.share-url');
+
+function element(name, className, text) {
+  const node = document.createElement(name);
+  node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function industryIcon(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const line = document.createElementNS(svg.namespaceURI, 'path');
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+}
+
+function caseRow(item) {
+  const card = item.detail && cards.querySelector('a[href="#' + item.detail + '"]');
+  const row = element(card ? 'a' : 'details', 'project-row');
+  const head = card ? row : element('summary', '');
+  const label = element('span', 'project-label');
+  label.append(
+    element('strong', '', card ? card.querySelector('h3').textContent : item.title),
+    element('span', 'project-question', card ? caseStudies[item.detail].question : item.question)
+  );
+  head.append(label, element('small', '', item.types.map(key => researchTypes[key]).join(' · ')));
+  if (card) {
+    row.href = card.hash;
+    head.append(card.querySelector('.icon').cloneNode(true));
+  } else {
+    const toggle = element('span', 'toggle');
+    toggle.setAttribute('aria-hidden', 'true');
+    head.append(toggle);
+    row.append(head, element('p', 'project-method', item.method), element('p', '', item.text));
   }
-  for (const item of projects.querySelectorAll('[data-topic]')) {
-    item.hidden = filter !== 'all' && item.dataset.topic !== filter;
+  return row;
+}
+
+function makeFilters(key, labels) {
+  const group = projects.querySelector('[data-key="' + key + '"]');
+  for (const [value, name] of Object.entries({'': '全部', ...labels})) {
+    const button = element('button', '', name);
+    button.type = 'button';
+    button.value = value;
+    button.addEventListener('click', () => changeFilters(key, value));
+    group.append(button);
+  }
+}
+
+const sectorNames = {};
+for (const [key, sector] of Object.entries(industries)) {
+  sectorNames[key] = sector.name;
+  const link = element('a', 'industry-link');
+  link.href = '#projects?industry=' + key;
+  link.append(industryIcon(sector.icon), element('span', '', sector.name));
+  home.querySelector('.industry-links').append(link);
+
+  const group = element('section', 'industry-group');
+  group.id = 'sector-' + key;
+  const intro = element('div', 'industry-intro');
+  const title = element('h2', '');
+  title.append(industryIcon(sector.icon), element('span', '', sector.name));
+  intro.append(title, element('p', '', sector.focus));
+  const rows = element('div', 'industry-items');
+  rows.append(...sector.items.map(caseRow));
+  group.append(intro, rows);
+  caseList.append(group);
+}
+makeFilters('industry', sectorNames);
+makeFilters('topic', researchTypes);
+
+function selectedFilters() {
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const sector = params.get('industry');
+  const industry = Object.hasOwn(industries, sector) ? sector : '';
+  const topic = params.get('topic');
+  const available = value => !industry || industries[industry].items.some(item => item.types.includes(value));
+  return {industry, topic: Object.hasOwn(researchTypes, topic) && available(topic) ? topic : '', available};
+}
+
+function setFilterPanel(expanded) {
+  toggleFilters.setAttribute('aria-expanded', expanded);
+  toggleFilters.textContent = expanded ? '收起筛选' : '更换筛选';
+  projects.classList.toggle('filters-collapsed', !expanded);
+}
+
+toggleFilters.addEventListener('click', () => setFilterPanel(toggleFilters.getAttribute('aria-expanded') !== 'true'));
+
+function renderCatalog(entering = false) {
+  const filters = selectedFilters();
+  const {industry, topic, available} = filters;
+  for (const group of projects.querySelectorAll('.filters')) {
+    for (const button of group.children) {
+      button.setAttribute('aria-pressed', button.value === filters[group.dataset.key]);
+      button.disabled = group.dataset.key === 'topic' && !!button.value && !available(button.value);
+    }
+  }
+  let count = 0;
+  let sectorCount = 0;
+  for (const [key, sector] of Object.entries(industries)) {
+    const group = document.getElementById('sector-' + key);
+    group.querySelector('h2 span').textContent = industry ? '研究重点' : sector.name;
+    const rows = group.querySelectorAll('.project-row');
+    let matches = 0;
+    sector.items.forEach((item, i) => {
+      const match = (!industry || industry === key) && (!topic || item.types.includes(topic));
+      rows[i].hidden = !match;
+      if (rows[i].matches('details')) rows[i].open = !!industry && match && !matches;
+      if (match) matches++;
+    });
+    group.hidden = !matches;
+    if (matches) sectorCount++;
+    count += matches;
+  }
+  const labels = [sectorNames[industry], researchTypes[topic]].filter(Boolean);
+  const summary = industry ? researchTypes[topic] : sectorCount + ' 个行业方向';
+  projects.querySelector('#result-count').textContent = (summary ? summary + ' · ' : '') + count + ' 个案例';
+  projects.querySelector('h1').textContent = sectorNames[industry] || researchTypes[topic] || '全部案例';
+  projects.classList.toggle('one-industry', !!industry);
+  if (entering || !labels.length) setFilterPanel(!labels.length);
+  clearFilters.hidden = !labels.length;
+  shareUrl.hidden = true;
+  share.querySelector('span').textContent = '复制网页链接';
+  document.title = [...labels, '全部案例', homeTitle].join(' · ');
+}
+
+function changeFilters(key, value) {
+  const filters = selectedFilters();
+  if (!key) filters.industry = filters.topic = '';
+  else filters[key] = value;
+  const {industry, topic} = filters;
+  const params = new URLSearchParams();
+  if (industry) params.set('industry', industry);
+  if (topic && (!industry || industries[industry].items.some(item => item.types.includes(topic)))) {
+    params.set('topic', topic);
+  }
+  history.replaceState(history.state, '', '#projects' + (params.size ? '?' + params : ''));
+  renderCatalog();
+}
+
+clearFilters.addEventListener('click', () => changeFilters());
+share.addEventListener('click', async () => {
+  const url = 'https://hsjuxr.github.io/portfolio/' + location.hash;
+  try {
+    await navigator.clipboard.writeText(url);
+    share.querySelector('span').textContent = '链接已复制';
+  } catch {
+    shareUrl.value = url;
+    shareUrl.hidden = false;
+    shareUrl.select();
   }
 });
 
@@ -83,8 +231,8 @@ function renderStudy(id, source) {
   const card = cards.querySelector(`a[href="#${id}"]`);
   const next = card.nextElementSibling || cards.firstElementChild;
   const back = study.querySelector('.back');
-  const fromProjects = source === 'projects';
-  back.href = fromProjects ? '#projects' : '#work';
+  const fromProjects = source?.startsWith('#projects');
+  back.href = fromProjects ? source : '#work';
   back.querySelector('span').textContent = fromProjects ? '返回全部案例' : '返回精选案例';
 
   study.querySelector('h1').textContent = card.querySelector('h3').textContent;
@@ -156,7 +304,7 @@ function updateSection() {
 
 function navigate(restore = false) {
   if (mapViewer.open) mapViewer.close();
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1).split('?')[0];
   const onHome = !home.hidden;
   let page = home;
   if (id === 'projects') page = projects;
@@ -167,6 +315,7 @@ function navigate(restore = false) {
   }
   for (const view of [home, projects, study, resume]) view.hidden = view !== page;
   document.title = page === home ? homeTitle : page.querySelector('h1').textContent + ' · ' + homeTitle;
+  if (page === projects) renderCatalog(true);
   const destination = page === home ? sections.find(section => section.id === id) || home : page;
   const smooth = onHome && page === home && !restore && !reducedMotion.matches;
   if (id) {
@@ -188,7 +337,7 @@ document.addEventListener('click', event => {
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (link.hash !== location.hash) {
-    const source = projects.hidden ? history.state?.source : 'projects';
+    const source = projects.hidden ? history.state?.source : location.hash;
     history.replaceState({...history.state, scrollY: window.scrollY}, '');
     history.pushState({source: home.hidden ? source : 'home'}, '', link.hash);
   }
