@@ -208,7 +208,55 @@ footer .text-link { font-size: 14px; color: var(--ink); }
   align-items: center;
   padding: 42px 0 64px;
 }
-.study-head img { border-radius: 18px; width: 100%; }
+.study-cover { border-radius: 18px; width: 100%; }
+.map-preview {
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  color: var(--blue);
+  cursor: zoom-in;
+}
+.map-preview:hover { border-color: var(--blue); }
+.map-preview img { width: 100%; }
+.map-preview span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 0 3px;
+  font-size: 14px;
+  font-weight: 550;
+}
+html:has(.map-viewer[open]) { overflow: hidden; }
+.map-viewer {
+  width: 96vw;
+  height: 94vh;
+  height: 94dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+}
+.map-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.map-viewer::backdrop { background: rgb(18 20 28 / 72%); }
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.map-toolbar button { min-height: 44px; border-radius: 8px; }
+.map-toolbar button:hover { background: #f2f5ff; }
+.map-zoom { margin-left: auto; padding-inline: 8px; color: var(--blue); font-size: 14px; white-space: nowrap; }
+.map-close { display: grid; place-items: center; min-width: 44px; }
+.map-scroll { display: flex; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.map-scroll img { flex: none; max-height: 100%; margin: auto; cursor: zoom-in; }
+.map-scroll.zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
 .study-head .meta { color: var(--blue); font-weight: 550; font-size: 15px; }
 .study-head h1 { margin-top: 18px; font-size: clamp(33px, 3.25vw, 47px); }
 .study-head .question { margin-top: 20px; font-size: clamp(18px, 1.6vw, 23px); line-height: 1.7; text-wrap: balance; }
@@ -365,6 +413,8 @@ footer .text-link { font-size: 14px; color: var(--ink); }
   .project-row div { margin: 0; }
   .study-head { grid-template-columns: 1fr; gap: 26px; padding: 28px 0 40px; }
   .study-head h1, .study-head .question { margin-top: 12px; }
+  .map-viewer { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+  .map-toolbar { gap: 4px; padding: 4px 6px 4px 12px; font-size: 14px; }
   #study .split { padding-block: 32px; gap: 17px; }
   #study h2, #resume h2 { font-size: 22px; }
   .diagram { display: block; margin: 22px 0 0 5px; }

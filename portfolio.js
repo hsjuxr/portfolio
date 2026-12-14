@@ -7,6 +7,11 @@ const menu = document.querySelector('.menu');
 const navLinks = Array.from(nav.querySelectorAll('a'));
 const sections = navLinks.map(link => document.querySelector(link.hash));
 const cards = document.querySelector('#work .case-grid');
+const mapPreview = study.querySelector('.map-preview');
+const mapViewer = document.querySelector('.map-viewer');
+const mapScroll = mapViewer.querySelector('.map-scroll');
+const mapImage = mapScroll.querySelector('img');
+const mapZoom = mapViewer.querySelector('.map-zoom');
 const homeTitle = document.title;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -46,6 +51,33 @@ function surveyFigure(chart) {
   return figure;
 }
 
+function showMapAtFullSize(fullSize) {
+  mapScroll.classList.toggle('zoomed', fullSize);
+  mapZoom.textContent = fullSize ? '查看全图' : '查看原图';
+  mapScroll.scrollTo(0, 0);
+}
+
+mapPreview.addEventListener('click', () => {
+  mapImage.src = mapPreview.querySelector('img').src;
+  mapViewer.showModal();
+  showMapAtFullSize(mapScroll.clientWidth < 730);
+});
+mapZoom.addEventListener('click', () => showMapAtFullSize(!mapScroll.classList.contains('zoomed')));
+mapImage.addEventListener('click', event => {
+  const zoomIn = !mapScroll.classList.contains('zoomed');
+  const x = event.offsetX / mapImage.clientWidth;
+  const y = event.offsetY / mapImage.clientHeight;
+  showMapAtFullSize(zoomIn);
+  if (zoomIn) {
+    mapScroll.scrollTo(x * mapImage.clientWidth - mapScroll.clientWidth / 2,
+                       y * mapImage.clientHeight - mapScroll.clientHeight / 2);
+  }
+});
+mapViewer.querySelector('.map-close').addEventListener('click', () => mapViewer.close());
+mapViewer.addEventListener('click', event => {
+  if (event.target === mapViewer) mapViewer.close();
+});
+
 function renderStudy(id, source) {
   const entry = caseStudies[id];
   const card = cards.querySelector(`a[href="#${id}"]`);
@@ -57,7 +89,10 @@ function renderStudy(id, source) {
 
   study.querySelector('h1').textContent = card.querySelector('h3').textContent;
   study.querySelector('.meta').textContent = card.querySelector('.cover span').textContent + '  ·  ' + entry.date;
-  study.querySelector('img').src = card.querySelector('img').src;
+  const cover = study.querySelector('.study-cover');
+  cover.hidden = id === 'journey';
+  mapPreview.hidden = id !== 'journey';
+  if (!cover.hidden) cover.src = card.querySelector('img').src;
   for (const field of ['question', 'context', 'approach', 'outcome', 'reflection']) {
     study.querySelector('.' + field).textContent = entry[field];
   }
@@ -120,6 +155,7 @@ function updateSection() {
 }
 
 function navigate(restore = false) {
+  if (mapViewer.open) mapViewer.close();
   const id = location.hash.slice(1);
   const onHome = !home.hidden;
   let page = home;

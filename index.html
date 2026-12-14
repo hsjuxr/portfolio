@@ -177,7 +177,14 @@
           <h1></h1>
           <p class="question"></p>
         </div>
-        <img width="1260" height="840" alt="">
+        <img class="study-cover" width="1260" height="840" alt="">
+        <button class="map-preview" type="button" aria-haspopup="dialog" aria-label="放大查看崽崽新用户体验旅程图" hidden>
+          <img src="assets/journey-map.png" width="2136" height="1242" loading="lazy" alt="崽崽新用户从登录、塑造形象到休闲娱乐和交友的体验旅程图">
+          <span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>
+            放大查看
+          </span>
+        </button>
       </div>
       <section class="split">
         <h2>研究背景</h2>
@@ -208,6 +215,19 @@
       <a class="text-link" id="next-study"><span></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </main>
+
+  <dialog class="map-viewer" aria-labelledby="map-title">
+    <div class="map-toolbar">
+      <strong id="map-title">崽崽新用户体验旅程图</strong>
+      <button type="button" class="map-zoom">查看原图</button>
+      <button type="button" class="map-close" aria-label="关闭旅程图" autofocus>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="map-scroll" tabindex="0" role="region" aria-label="旅程图阅读区">
+      <img alt="旅程图按登录、塑造形象、休闲娱乐和交友四个阶段展示用户目标、产品触点、行为感受、情绪曲线和优化建议。捏脸遇到困难和进入世界后卡顿是两个情绪低点。">
+    </div>
+  </dialog>
 
   <main id="resume" class="wrap subpage" hidden>
     <div class="resume-actions">
